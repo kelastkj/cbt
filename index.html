@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CBT Kelas TKJ Online</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; color: #1e293b; }
+        
+        .answer-pill { transition: all 0.2s; border: 2px solid #e2e8f0; }
+        .answer-pill.selected { border-color: #4f46e5; background-color: #f5f3ff; }
+        
+        .nav-btn { transition: all 0.2s; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.875rem; }
+        .nav-active { border: 2px solid #4f46e5; color: #4f46e5; background: #fff; }
+        .nav-filled { background: #10b981; color: white; border-color: #10b981; }
+        
+        #modalBox { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .result-card { animation: slideUp 0.6s ease-out; }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col" id="mainBody">
+
+    <div id="modalOverlay" class="fixed inset-0 z-[200] bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div id="modalBox" class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl opacity-0 scale-95 transition-all">
+            <h3 id="modalTitle" class="text-xl font-bold text-slate-800 mb-2 text-center">Konfirmasi</h3>
+            <p id="modalText" class="text-slate-500 text-sm mb-6 leading-relaxed text-center"></p>
+            <div id="modalActions" class="flex gap-3"></div>
+        </div>
+    </div>
+
+    <div id="loginScreen" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-50 p-6">
+        <div class="w-full max-w-md bg-white rounded-[2.5rem] p-10 shadow-xl border border-slate-100">
+            <div class="text-center mb-10">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-indigo-600 rounded-2xl mb-6 shadow-lg shadow-indigo-200">
+                    <i class="fas fa-network-wired text-white text-2xl"></i>
+                </div>
+                <h2 class="text-2xl font-black text-slate-800 uppercase tracking-tight text-indigo-600">CBT KELAS TKJ ONLINE</h2>
+                <p class="text-slate-400 text-sm mt-2 font-medium">Dasar - dasar teknik jaringan komputer &amp; Telekomunikasi</p>
+            </div>
+            <div class="space-y-4">
+                <select id="nama" class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3 px-4 outline-none focus:border-indigo-500 transition text-sm">
+                    <option value="">Pilih Nama Siswa...</option>
+                    <option>Ahmat Rafii</option>
+                    <option>Aura Nadira Kasih</option>
+                    <option>Cahya Delina Purwaningsih</option>
+                    <option>Dinda Trihap Sari</option>
+                    <option>Galang Surya Mukti</option>
+                    <option>Ghina Hatnipah</option>
+                    <option>Hayatun Nafizah</option>
+                    <option>Hilaliah</option>
+                    <option>Ihsan Nafarin</option>
+                    <option>Khairiah</option>
+                    <option>Mahdiyah</option>
+                    <option>Mariatul Qibthiyah</option>
+                    <option>Muhammad Adly Farizi</option>
+                    <option>Muhammad Erfansyah</option>
+                    <option>Muhammad Hafuza Rizki Prayata</option>
+                    <option>Muhammad Naufal Gifari</option>
+                    <option>Muhammad Rabil</option>
+                    <option>Muhammad Ridho 18</option>
+                    <option>Muhammad Ridho 19</option>
+                    <option>Nazriel Aulia Salim</option>
+                    <option>Noor Amelia</option>
+                    <option>Norrisda Assyifa</option>
+                    <option>Nur Asda Wiyah</option>
+                    <option>Nursyipa Aprilia</option>
+                    <option>Rahil Amanda</option>
+                    <option>Raisa</option>
+                    <option>Riyadhul Ilmi</option>
+                    <option>Saidatul Khorimah</option>
+                    <option>Sarah</option>
+                    <option>Siti Juairiah</option>
+                    <option>Siti Kumala</option>
+                    <option>Vera Savarina</option>
+                    <option>Vina Darmayanti</option>
+                    <option>Widya Sari</option>
+                </select>
+                <input type="text" id="pin" value="XTKJ" readonly class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-4 px-6 outline-none focus:border-indigo-500 transition text-center font-bold" placeholder="PIN">
+                <button onclick="startExam()" class="w-full bg-indigo-600 text-white font-bold py-4 rounded-2xl shadow-lg hover:bg-indigo-700 transition uppercase tracking-wider">
+                    Mulai Ujian
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="examUI" class="hidden flex-col min-h-screen">
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+            <div class="max-w-screen-xl mx-auto px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h1 id="userDisp" class="font-bold text-slate-800 text-sm sm:text-base uppercase leading-none mb-1">User</h1>
+                    <p id="kelasDisp" class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Kelas</p>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="text-right">
+                        <p class="text-[10px] text-slate-400 font-bold uppercase">Progress</p>
+                        <p id="progText" class="text-sm font-black text-indigo-600">0/0</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] text-slate-400 font-bold uppercase">Sisa Waktu</p>
+                        <p id="timerDisplay" class="text-sm font-black text-red-600">90:00:00</p>
+                    </div>
+                    <button onclick="toggleNav()" class="bg-slate-100 p-2.5 rounded-xl text-slate-600 lg:hidden">
+                        <i class="fas fa-th-large"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="max-w-screen-xl mx-auto w-full flex flex-1 p-6 gap-6 relative">
+            <main class="flex-1">
+                <div class="bg-white border border-slate-200 rounded-[2rem] p-6 shadow-sm">
+                    <div class="flex justify-between mb-4">
+                        <span id="numTag" class="bg-indigo-100 text-indigo-700 px-4 py-1.5 rounded-lg text-xs font-black uppercase">SOAL 1</span>
+                    </div>
+                    <h2 id="questionText" class="text-base font-bold text-slate-800 leading-snug mb-6">Memuat...</h2>
+                    <div id="optionsGroup" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                </div>
+
+                <div class="flex gap-4 mt-8">
+                    <button onclick="prev()" class="flex-1 sm:flex-initial sm:px-10 bg-white border-2 border-slate-200 py-4 rounded-2xl font-bold">KEMBALI</button>
+                    <button onclick="next()" id="nextBtn" class="flex-[2] sm:flex-initial sm:px-16 bg-slate-900 text-white py-4 rounded-2xl font-bold shadow-lg">SELANJUTNYA</button>
+                </div>
+            </main>
+
+            <aside class="hidden lg:block w-80 sticky top-24 self-start">
+                <div class="bg-white border border-slate-200 rounded-[2rem] p-6 shadow-sm">
+                    <h4 class="text-sm font-black text-slate-800 mb-6 uppercase">Navigasi Soal</h4>
+                    <div id="sideNavGrid" class="grid grid-cols-5 gap-2"></div>
+                    <button onclick="confirmFinish()" class="w-full mt-8 bg-red-50 text-red-600 py-4 rounded-2xl text-xs font-black uppercase">Selesai Ujian</button>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <div id="navDrawer" class="lg:hidden fixed inset-x-0 bottom-0 z-[150] bg-white border-t rounded-t-[3rem] p-8 shadow-2xl translate-y-full transition-transform">
+        <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-6" onclick="toggleNav()"></div>
+        <div id="navGrid" class="grid grid-cols-5 gap-2 max-h-[40vh] overflow-y-auto p-2"></div>
+    </div>
+
+    <footer class="w-full bg-slate-50 border-t border-slate-100 text-center py-4 text-xs text-slate-500">
+        manage by wajibhimung
+    </footer>
+
+    <script>
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbzTVjtcZ4Rs8HV_90cQSxTvvEPJ_41DBvwexH_L_Qa-6SwvJaGyK3Arsy0Or-2LxmKoWg/exec';
+        
+        let questions = [
+            { q: "Dua komputer memiliki IP: PC-A: 192.168.1.1/24, PC-B: 192.168.2.1/24. Apa yang terjadi saat dilakukan PING?", opt: ["Berhasil karena satu kelas IP", "Gagal karena beda Network ID", "Berhasil karena subnet sama", "Berhasil jika kabel bagus", "Gagal karena IP bentrok"], ans: "B" },
+            { q: "Jika PING berhasil tetapi tidak bisa akses folder sharing, kemungkinan masalahnya adalah:", opt: ["Kabel LAN rusak", "IP tidak valid", "Permission sharing belum aktif", "Subnet mask salah", "NIC rusak"], ans: "C" },
+            { q: "Perbedaan utama antara Read dan Read/Write pada sharing adalah:", opt: ["Kecepatan akses", "Hak menghapus file", "IP berbeda", "Tidak bisa dibuka", "Hanya admin bisa akses"], ans: "B" },
+            { q: "Mengapa firewall dimatikan saat praktikum?", opt: ["Agar internet cepat", "Agar RAM ringan", "Agar PING tidak diblokir", "Agar IP berubah", "Agar sharing otomatis"], ans: "C" },
+            { q: "Jika dua perangkat satu subnet tetapi tidak bisa ping, kemungkinan:", opt: ["Subnet salah", "Firewall aktif", "Kabel panjang", "IP berbeda kelas", "Switch rusak"], ans: "B" },
+            { q: "CIDR /24 berarti subnet mask:", opt: ["255.0.0.0", "255.255.0.0", "255.255.255.0", "255.255.255.255", "255.255.255.128"], ans: "C" },
+            { q: "Pada subnet /28 jumlah host maksimal adalah:", opt: ["8", "14", "16", "30", "62"], ans: "B" },
+            { q: "IP 192.168.1.20/28 berada pada subnet:", opt: ["192.168.1.0", "192.168.1.16", "192.168.1.32", "192.168.1.48", "192.168.1.64"], ans: "B" },
+            { q: "Mengapa IP 192.168.1.1 dan 192.168.1.20 tidak bisa komunikasi pada /28?", opt: ["IP sama", "Gateway beda", "Berbeda subnet", "Kabel rusak", "OS berbeda"], ans: "C" },
+            { q: "Perintah untuk menguji koneksi adalah:", opt: ["tracert", "ipconfig", "ping", "netstat", "route"], ans: "C" },
+            { q: "Sebuah jaringan /24 akan dibagi untuk 60 host. Prefix paling efisien:", opt: ["/25", "/26", "/27", "/28", "/29"], ans: "B" },
+            { q: "Mengapa VLSM lebih efisien dibanding subnetting biasa?", opt: ["Lebih cepat", "Menghemat IP", "Lebih aman", "Mudah dihitung", "Tidak butuh router"], ans: "B" },
+            { q: "Urutan pembagian VLSM yang benar:", opt: ["Kecil → besar", "Acak", "Besar → kecil", "Berdasarkan IP", "Berdasarkan kelas"], ans: "C" },
+            { q: "Jika kebutuhan 5 host, subnet terbaik:", opt: ["/29", "/28", "/27", "/26", "/25"], ans: "A" },
+            { q: "Jika salah urutan dalam VLSM (kecil dulu), dampaknya:", opt: ["IP lebih banyak", "Boros IP", "Tidak bisa ping", "Error OS", "Kabel rusak"], ans: "B" },
+            { q: "Subnet /26 memiliki jumlah host:", opt: ["30", "62", "126", "254", "14"], ans: "B" },
+            { q: "Dalam VLSM, broadcast address digunakan untuk:", opt: ["Identitas host", "Kirim ke semua host", "Gateway", "DNS", "DHCP"], ans: "B" },
+            { q: "Jika sebuah ruangan butuh 20 host, subnet paling tepat:", opt: ["/28", "/27", "/26", "/25", "/24"], ans: "B" },
+            { q: "Mengapa IP network tidak boleh digunakan host?", opt: ["Untuk server", "Untuk router", "Identitas jaringan", "Untuk DNS", "Untuk firewall"], ans: "C" },
+            { q: "Jika total kebutuhan host melebihi kapasitas jaringan, solusi:", opt: ["Ganti kabel", "Tambah switch", "Gunakan subnet lebih besar", "Restart PC", "Ganti OS"], ans: "C" },
+            { q: "Jika semua konfigurasi benar tetapi sharing gagal, analisis paling tepat:", opt: ["IP salah", "Sharing setting belum aktif", "Kabel putus", "Switch mati", "NIC rusak"], ans: "B" },
+            { q: "Jika PC beda subnet tapi tetap bisa komunikasi, kemungkinan:", opt: ["Salah konfigurasi", "Ada router/gateway", "Firewall mati", "IP sama", "OS berbeda"], ans: "B" },
+            { q: "Jika subnet mask diperbesar (/24 → /28), dampaknya:", opt: ["Host bertambah", "Jaringan mengecil", "Broadcast besar", "IP tidak valid", "Internet cepat"], ans: "B" },
+            { q: "Mengapa VLSM penting di dunia kerja jaringan?", opt: ["Menghemat kabel", "Menghemat IP dan scalable", "Mempercepat CPU", "Mengurangi listrik", "Mempermudah login"], ans: "B" },
+            { q: "Jika sebuah jaringan dirancang tanpa memperhatikan subnet, dampaknya:", opt: ["Lebih cepat", "IP terorganisir", "Boros IP dan konflik", "Mudah dikelola", "Aman"], ans: "C" }
+        ];
+
+        let currentIndex = 0;
+        let userAnswers = {};
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function showModal(title, text, actionText, actionFn, opts = {}) {
+            const overlay = document.getElementById('modalOverlay');
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalText').innerText = text;
+            const actions = document.getElementById('modalActions');
+            // clear previous actions
+            actions.innerHTML = '';
+            // create cancel button (optional)
+            const showCancel = opts.showCancel !== false;
+            let btnCancel = null;
+            if(showCancel) {
+                btnCancel = document.createElement('button');
+                btnCancel.type = 'button';
+                btnCancel.className = 'flex-1 py-3 bg-slate-100 rounded-2xl font-bold text-slate-400';
+                btnCancel.textContent = 'Batal';
+                btnCancel.addEventListener('click', hideModal);
+            }
+            // create confirm button
+            const btnConfirm = document.createElement('button');
+            btnConfirm.type = 'button';
+            btnConfirm.className = 'flex-[2] py-3 bg-indigo-600 text-white rounded-2xl font-bold shadow-lg';
+            btnConfirm.textContent = actionText || 'OK';
+            btnConfirm.addEventListener('click', () => { try { actionFn(); } finally { hideModal(); } });
+            if(btnCancel) actions.appendChild(btnCancel);
+            actions.appendChild(btnConfirm);
+            overlay.classList.remove('hidden');
+            setTimeout(() => document.getElementById('modalBox').classList.replace('opacity-0', 'opacity-100'), 10);
+        }
+
+        function hideModal() {
+            document.getElementById('modalOverlay').classList.add('hidden');
+            document.getElementById('modalBox').classList.replace('opacity-100', 'opacity-0');
+        }
+
+        // core start logic (called after consent)
+        function startExamProceed() {
+            const n = document.getElementById('nama').value;
+            const k = document.getElementById('pin').value;
+            localStorage.setItem('cbt_n', n);
+            localStorage.setItem('cbt_k', k);
+
+            // RELOAD LOGIC
+            const savedOrder = localStorage.getItem('cbt_order');
+            if(savedOrder) {
+                questions = JSON.parse(savedOrder);
+                userAnswers = JSON.parse(localStorage.getItem('cbt_answers')) || {};
+            } else {
+                shuffle(questions);
+                localStorage.setItem('cbt_order', JSON.stringify(questions));
+            }
+
+            document.getElementById('userDisp').innerText = n;
+            document.getElementById('kelasDisp').innerText = k;
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('examUI').classList.replace('hidden', 'flex');
+            render();
+            startTimer();
+        }
+
+        // wrapper called by the Start button: validate inputs and ensure consent
+        function startExam() {
+            const n = document.getElementById('nama').value;
+            const k = document.getElementById('pin').value;
+            if(!n || !k) {
+                showModal('Perhatian', 'Silakan pilih nama dan pastikan PIN terisi!', 'OK', () => {});
+                return;
+            }
+
+            // if already agreed previously, proceed
+            if(localStorage.getItem('cbt_agreed') === '1') {
+                startExamProceed();
+                return;
+            }
+
+            // show consent modal
+            showConsent();
+        }
+
+        // show professional consent modal; user must check box to enable Accept
+        function showConsent() {
+            const overlay = document.getElementById('modalOverlay');
+            document.getElementById('modalTitle').innerText = 'Deklarasi Kejujuran';
+            const modalText = document.getElementById('modalText');
+            modalText.innerHTML = `
+                <p class="text-sm text-slate-600 mb-3">Dengan ini saya menyatakan bahwa saya akan mengerjakan ujian ini secara jujur tanpa melakukan kecurangan dalam bentuk apapun (menyalin jawaban, menggunakan bantuan orang lain, perangkat lunak/website, atau bahan lain yang tidak diperbolehkan).</p>
+                <p class="text-sm text-slate-600 mb-3">Saya memahami bahwa setiap pelanggaran dapat berakibat pada diskualifikasi dan tindakan akademik sesuai kebijakan sekolah.</p>
+                <label class="inline-flex items-center pt-2"><input id="consentChk" type="checkbox" class="mr-3"/> <span class="text-sm text-slate-700">Saya menyatakan akan mengerjakan ujian dengan jujur dan bertanggung jawab.</span></label>
+            `;
+
+            const actions = document.getElementById('modalActions');
+            actions.innerHTML = '';
+
+            const btnDecline = document.createElement('button');
+            btnDecline.type = 'button';
+            btnDecline.className = 'flex-1 py-3 bg-slate-100 rounded-2xl font-bold text-slate-400';
+            btnDecline.textContent = 'Tolak';
+            btnDecline.addEventListener('click', hideModal);
+
+            const btnAccept = document.createElement('button');
+            btnAccept.type = 'button';
+            btnAccept.className = 'flex-[2] py-3 bg-indigo-600 text-white rounded-2xl font-bold shadow-lg disabled:opacity-50';
+            btnAccept.textContent = 'Setuju dan Mulai';
+            btnAccept.disabled = true;
+            btnAccept.addEventListener('click', () => {
+                localStorage.setItem('cbt_agreed', '1');
+                hideModal();
+                startExamProceed();
+            });
+
+            actions.appendChild(btnDecline);
+            actions.appendChild(btnAccept);
+
+            overlay.classList.remove('hidden');
+            setTimeout(() => document.getElementById('modalBox').classList.replace('opacity-0', 'opacity-100'), 10);
+
+            // checkbox handling
+            const chk = document.getElementById('consentChk');
+            chk.addEventListener('change', (e) => {
+                btnAccept.disabled = !e.target.checked;
+            });
+        }
+
+        function render() {
+            const q = questions[currentIndex];
+            document.getElementById('numTag').innerText = `SOAL ${currentIndex + 1}`;
+            document.getElementById('questionText').innerText = q.q;
+            const grp = document.getElementById('optionsGroup');
+            grp.innerHTML = '';
+            ['A','B','C','D','E'].forEach((char, i) => {
+                const active = userAnswers[currentIndex] === char;
+                grp.innerHTML += `
+                    <div onclick="select('${char}')" class="answer-pill flex items-start p-3 rounded-xl cursor-pointer bg-slate-50 border-2 ${active ? 'border-indigo-500 bg-indigo-50' : 'border-transparent shadow-sm'}">
+                        <span class="w-9 h-9 flex items-center justify-center rounded-lg font-black mr-3 ${active ? 'bg-indigo-600 text-white' : 'bg-white border text-slate-400'}">${char}</span>
+                        <span class="text-sm ${active ? 'text-indigo-900 font-bold' : 'text-slate-600'}">${q.opt[i]}</span>
+                    </div>`;
+            });
+            updateUI();
+        }
+
+        function select(v) { 
+            userAnswers[currentIndex] = v; 
+            localStorage.setItem('cbt_answers', JSON.stringify(userAnswers));
+            render(); 
+        }
+
+        function next() { (currentIndex < questions.length - 1) ? (currentIndex++, render()) : confirmFinish(); }
+        function prev() { if(currentIndex > 0) { currentIndex--; render(); } }
+
+        function updateUI() {
+            document.getElementById('progText').innerText = `${Object.keys(userAnswers).length}/${questions.length}`;
+            const btns = questions.map((_, i) => {
+                const filled = userAnswers[i] !== undefined;
+                const active = currentIndex === i;
+                let c = filled ? 'nav-filled' : 'bg-slate-100 text-slate-400';
+                if(active) c = 'nav-active ring-4 ring-indigo-50';
+                return `<button onclick="jump(${i})" class="nav-btn h-11 rounded-xl ${c}">${i+1}</button>`;
+            }).join('');
+            document.getElementById('navGrid').innerHTML = btns;
+            document.getElementById('sideNavGrid').innerHTML = btns;
+            const nextBtn = document.getElementById('nextBtn');
+            if(nextBtn) nextBtn.innerText = (currentIndex < questions.length - 1) ? 'SELANJUTNYA' : 'SELESAI';
+        }
+
+        function jump(i) { currentIndex = i; render(); if(!document.getElementById('navDrawer').classList.contains('translate-y-full')) toggleNav(); }
+        function toggleNav() { document.getElementById('navDrawer').classList.toggle('translate-y-full'); }
+
+        function confirmFinish() {
+            const empty = questions.length - Object.keys(userAnswers).length;
+            showModal("Kirim Jawaban?", empty > 0 ? `Terdapat ${empty} soal yang belum dijawab.` : "Apakah Anda yakin ingin mengakhiri ujian?", "Ya, Kirim", submit);
+        }
+
+        function submit() {
+            let correct = 0;
+            questions.forEach((q, i) => { if(userAnswers[i] === q.ans) correct++; });
+            const score = (correct / questions.length) * 100;
+            const nama = localStorage.getItem('cbt_n');
+            const kelas = localStorage.getItem('cbt_k');
+
+            fetch(scriptURL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ nama, kelas, skor: score.toFixed(2) })});
+
+            // CLEAR STORAGE AFTER SUBMIT
+            localStorage.clear();
+
+            document.getElementById('mainBody').innerHTML = `
+                <div class="min-h-screen bg-indigo-600 flex items-center justify-center p-6">
+                    <div class="bg-white w-full max-w-md rounded-[3rem] p-10 shadow-2xl text-center result-card">
+                        <div class="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6 text-3xl">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h2 class="text-slate-400 font-bold uppercase tracking-widest text-xs mb-2">Laporan Hasil Ujian</h2>
+                        <h1 class="text-2xl font-black text-slate-800 mb-8 uppercase leading-tight">${nama}</h1>
+                        
+                        <div class="bg-slate-50 rounded-[2rem] p-8 mb-8 border border-slate-100">
+                            <div class="text-6xl font-black text-indigo-600 mb-2">${score.toFixed(0)}</div>
+                            <div class="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">Nilai Akhir</div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 mb-8">
+                            <div class="p-4 bg-green-50 rounded-2xl border border-green-100">
+                                <div class="text-2xl font-bold text-green-700">${correct}</div>
+                                <div class="text-[10px] font-bold text-green-600 uppercase">Benar</div>
+                            </div>
+                            <div class="p-4 bg-red-50 rounded-2xl border border-red-100">
+                                <div class="text-2xl font-bold text-red-700">${questions.length - correct}</div>
+                                <div class="text-[10px] font-bold text-red-600 uppercase">Salah</div>
+                            </div>
+                        </div>
+
+                        <p class="text-slate-400 text-[10px] mb-8 font-medium leading-relaxed">
+                            Waktu Selesai: ${new Date().toLocaleString('id-ID')}<br>
+                            Sesi Token: ${Math.random().toString(36).substr(2, 9).toUpperCase()}
+                        </p>
+
+                        <button onclick="location.reload()" class="bg-slate-900 text-white w-full py-4 rounded-2xl font-bold hover:bg-indigo-600 transition shadow-lg">
+                            KEMBALI KE BERANDA
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // TIMER: 90 minutes auto-submit
+        const examDurationMs = 90 * 60 * 1000; // 90 minutes
+        let timerInterval = null;
+
+        function startTimer() {
+            const now = Date.now();
+            let end = parseInt(localStorage.getItem('cbt_end') || '0');
+            if(!end) {
+                end = now + examDurationMs;
+                localStorage.setItem('cbt_end', String(end));
+            } else if(end <= now) {
+                // waktu sudah habis -> paksa submit via modal
+                showModal('Waktu Habis', 'Waktu ujian telah habis. Jawaban dikirim otomatis.', 'OK', submit, { showCancel: false });
+                return;
+            }
+            updateTimer();
+            if(timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function updateTimer() {
+            const el = document.getElementById('timerDisplay');
+            if(!el) return;
+            const end = parseInt(localStorage.getItem('cbt_end') || '0');
+            const now = Date.now();
+            const diff = end - now;
+            if(diff <= 0) {
+                el.innerText = '00:00:00';
+                if(timerInterval) clearInterval(timerInterval);
+                showModal('Waktu Habis', 'Waktu ujian telah habis. Jawaban dikirim otomatis.', 'OK', submit, { showCancel: false });
+                return;
+            }
+            const totalSeconds = Math.floor(diff / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            el.innerText = `${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+        }
+
+        window.onload = () => {
+            if(localStorage.getItem('cbt_n') && localStorage.getItem('cbt_order')) {
+                // Opsional: Langsung panggil startExam() jika ingin otomatis resume
+                document.getElementById('nama').value = localStorage.getItem('cbt_n');
+                const pinEl = document.getElementById('pin');
+                if(pinEl) pinEl.value = localStorage.getItem('cbt_k') || pinEl.value;
+            }
+        };
+    </script>
+</body>
+</html>
